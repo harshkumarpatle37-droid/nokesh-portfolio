@@ -118,7 +118,11 @@ img, video { display: block; max-width: 100%; }
 .contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus { border-bottom-color: var(--ink); }
 .contact-form .full { grid-column: 1/-1; }
 .contact-form button { grid-column: 2; justify-self: end; height: 54px; min-width: 190px; display: flex; align-items: center; justify-content: space-between; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); padding: 6px 7px 6px 20px; }
+.contact-form button:disabled { cursor: wait; opacity: .7; }
 .contact-form button i { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--lime); color: var(--ink); font-style: normal; }
+.contact-form .form-feedback { grid-column: 1/-1; margin: 0; font-size: 13px; }
+.contact-form .form-feedback.success { color: #356b35; }
+.contact-form .form-feedback.error { color: #a32929; }
 
 .footer { min-height: 240px; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; padding: 55px 4.5vw; border-top: 1px solid var(--line); }
 .footer-brand p { color: var(--muted); font-size: 12px; margin: 12px 0 0; }

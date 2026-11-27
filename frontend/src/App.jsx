@@ -51,11 +51,51 @@ function ArrowLink({ to = '#', children, dark = false }) {
 
 function Home() {
   const [filter, setFilter] = useState('All');
+  const [contactStatus, setContactStatus] = useState({ type: 'idle', message: '' });
+  const [submitting, setSubmitting] = useState(false);
   const visible = filter === 'All' ? projects : projects.filter(project => project.category === filter);
 
   useEffect(() => {
     document.title = 'Nokesh Portfolio — Nokesh Patle';
   }, []);
+
+  async function submitInquiry(event) {
+    event.preventDefault();
+    setSubmitting(true);
+    setContactStatus({ type: 'idle', message: '' });
+
+    const form = event.currentTarget;
+    const payload = Object.fromEntries(new FormData(form).entries());
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000';
+
+    try {
+      const response = await fetch(`${apiUrl}/api/inquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setContactStatus({
+          type: 'error',
+          message: result.message || 'Unable to send your inquiry. Please try again.',
+        });
+        return;
+      }
+
+      form.reset();
+      setContactStatus({ type: 'success', message: result.message });
+    } catch (error) {
+      console.error('Failed to submit contact inquiry:', error);
+      setContactStatus({
+        type: 'error',
+        message: 'Could not reach the server. Please try again later.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <>
@@ -149,13 +189,14 @@ function Home() {
 
         <section className="contact-section" id="contact">
           <div className="contact-intro"><p className="kicker"><span /> Contact</p><h2>Have a project<br />in mind?</h2></div>
-          <form className="contact-form" action="mailto:hello@nokeshpatle.com" method="post" encType="text/plain">
-            <label>Name<input name="name" type="text" required placeholder="Your name" /></label>
-            <label>Email<input name="email" type="email" required placeholder="you@email.com" /></label>
-            <label>Service<select name="service" defaultValue=""><option value="" disabled>Select a service</option><option>Brand Identity</option><option>Print & Poster</option><option>Video Editing</option><option>Color & Motion</option></select></label>
-            <label>Budget <span>(optional)</span><input name="budget" type="text" placeholder="Project budget" /></label>
-            <label className="full">Project details<textarea name="details" required rows="4" placeholder="Tell me about the project" /></label>
-            <button type="submit">Send inquiry <i>↗</i></button>
+          <form className="contact-form" onSubmit={submitInquiry}>
+            <label>Name<input name="name" type="text" required maxLength="100" placeholder="Your name" /></label>
+            <label>Email<input name="email" type="email" required maxLength="254" placeholder="you@email.com" /></label>
+            <label>Service<select name="service" defaultValue="" required><option value="" disabled>Select a service</option><option>Brand Identity</option><option>Print & Poster</option><option>Video Editing</option><option>Color & Motion</option></select></label>
+            <label>Budget <span>(optional)</span><input name="budget" type="text" maxLength="100" placeholder="Project budget" /></label>
+            <label className="full">Project details<textarea name="details" required maxLength="5000" rows="4" placeholder="Tell me about the project" /></label>
+            <button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send inquiry'} <i>↗</i></button>
+            {contactStatus.message && <p className={`form-feedback ${contactStatus.type}`} role={contactStatus.type === 'error' ? 'alert' : 'status'}>{contactStatus.message}</p>}
           </form>
         </section>
       </main>

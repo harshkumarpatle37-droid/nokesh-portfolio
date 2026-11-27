@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "npm --prefix frontend run dev -- --host 127.0.0.1",
     "web": "npm --prefix frontend run dev -- --host 127.0.0.1",
-    "build": "npm --prefix frontend run build"
+    "build": "npm --prefix frontend run build",
+    "dev:backend": "npm --prefix backend run dev",
+    "start:backend": "npm --prefix backend start",
+    "test:backend": "npm --prefix backend test"
   }
 }
